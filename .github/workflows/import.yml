@@ -1,0 +1,24 @@
+name: Import verified gallery
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and store the standalone gallery
+        run: |
+          test ! -e index.html || exit 0
+          curl -fsSL --retry 2 --max-time 40 'https://hallowed-lodge-4zkp.here.now/' -o index.html
+          echo 'ad86707c3115afdfe3dc28302ca8b4772ca8f7b930199e0106d0adcf1de64d8e  index.html' | sha256sum -c -
+          touch .nojekyll
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html .nojekyll
+          git commit -m 'Publish verified Game and Fashion gallery'
+          git push origin HEAD:main
